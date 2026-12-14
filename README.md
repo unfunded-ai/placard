@@ -33,7 +33,7 @@ Print at 100% (Actual size), not Fit to page.
 
 ## What is here
 
-`index.html` is the label maker on its own. `placard.js` lays out the labels and the price list, and `placard-app.js` is the form and the preview. The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `qrcode-LICENSE.txt`). The sample pictures in `samples/` show a made-up artist. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+`index.html` is the label maker on its own. `placard.js` lays out the labels and the price list, and `placard-app.js` is the form and the preview. The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `licenses/qrcode-generator-MIT.txt`). The sample pictures in `samples/` show a made-up artist. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 
 ---
 
