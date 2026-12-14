@@ -1,0 +1,42 @@
+<p align="center"><img src="docs/hero-sheet.webp" alt="A sheet of Placard wall labels with QR codes" width="560"></p>
+
+<h1 align="center">Placard</h1>
+
+<p align="center"><b>Wall labels for artists, with a QR code. A visitor scans the label and lands on the work, on your own website.</b></p>
+
+<p align="center"><a href="https://boing.land/placard/"><b>boing.land/placard</b></a> · Use it now, nothing to install · Any web browser</p>
+
+---
+
+The night before an open studio is not the time to fight a word processor over twenty labels that refuse to line up.
+
+**Placard makes them all at once.** Type each work once: title, year, medium, size and price. Paste the address of the work's page on your website, and its label gets a QR code. A visitor points a phone at it and lands on that work, ready to look closer, ask about it or buy it.
+
+Nothing is uploaded. Everything happens in your own browser.
+
+## What it does
+
+- **A QR code on every label.** Each one opens that work's page, or your website if the work has no page of its own.
+- **The gallery layout.** Your name, the title, year, medium and size, and the price at the bottom. Straight, quiet and clear.
+- **Ready for label sheets.** 2 × 4 inch labels, ten to a sheet (Avery 5163), or 3 × 5 inch cards, three to a sheet (Avery 5388). On plain paper or A4, with cut marks.
+- **The red dot.** Sold on opening night? Mark the work Sold and print one new label, with the red dot every artist hopes for.
+- **A price list for your table.** One row per work, with a small picture, in the same PDF.
+- **It remembers your works.** Next time, change a price or swap a few works, and print again.
+
+## Use it
+
+At [boing.land/placard](https://boing.land/placard/), or from this folder: download it (green **Code** button, then **Download ZIP**), unzip, and double-click `index.html`. It works offline.
+
+Step by step: [boing.land/placard/setup](https://boing.land/placard/setup/).
+
+Print at 100% (Actual size), not Fit to page.
+
+## What is here
+
+`index.html` is the label maker on its own. `placard.js` lays out the labels and the price list, and `placard-app.js` is the form and the preview. The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `qrcode-LICENSE.txt`). The sample pictures in `samples/` show a made-up artist. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+
+---
+
+<p align="center"><a href="https://boing.land/placard/"><b>boing.land/placard</b></a> · <a href="https://boing.land/apps/">All the apps</a> · <a href="https://boing.land/journal/">Journal</a> · <a href="LICENSE">License</a></p>
+
+<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://boing.land"><b>boing.land</b></a>. Real software by one person.</p>

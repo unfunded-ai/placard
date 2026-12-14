@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placard · boing.land</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="maker.css">
+<style>
+ body{margin:0;background:#F5F5F7;color:#0B0B0F;font:400 17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+ main{max-width:1080px;margin:0 auto;padding:40px 24px 64px}
+ header img{display:block;height:44px;width:auto}
+ header p{margin:14px 0 0;color:#515154}
+ footer{max-width:1080px;margin:0 auto;padding:0 24px 40px;font-size:14px;color:#6E6E73}
+ footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <img src="assets/placard-logo.svg" alt="Placard">
+  <p>Wall labels for artists, with a QR code that opens the work on your website. Everything stays in this browser.</p>
+ </header>
+ <div class="pl-maker" data-pl data-samples="samples/"></div>
+</main>
+<footer>Made at <a href="https://boing.land/placard/">boing.land</a> · Free for artists, with open code · <a href="LICENSE">License</a></footer>
+<script src="jspdf.umd.min.js" defer></script>
+<script src="qrcode.js" defer></script>
+<script src="placard.js" defer></script>
+<script src="placard-app.js" defer></script>
+</body>
+</html>
