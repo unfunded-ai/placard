@@ -10,11 +10,11 @@
    <fieldset>
     <legend>Your details</legend>
     <div class="pl-pair">
-     <label>Your name<input data-setting="artist" placeholder="Alex Rowan" maxlength="110" autocomplete="name"></label>
+     <label>Your name<input data-setting="artist" placeholder="Alex Rowan" maxlength="110" autocomplete="off"></label>
      <label>Measurements<select data-setting="unit"><option value="in">Inches</option><option value="cm">Centimetres</option></select></label>
     </div>
     <label class="pl-check"><input type="checkbox" data-setting="dual"><span id="pl-convert">Also show in cm</span></label>
-    <label>Your website<input type="url" data-setting="url" placeholder="https://yourname.com" autocapitalize="none" spellcheck="false" autocomplete="url"></label>
+    <label>Your website<input type="url" data-setting="url" placeholder="https://yourname.com" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
     <p class="pl-small">For the QR codes. A work with its own web address below uses that instead.</p>
    </fieldset>
    <fieldset id="pl-works" tabindex="-1">
@@ -61,9 +61,15 @@
    </fieldset>
    <div class="pl-end"><p id="pl-error" role="status"></p>
     <p class="pl-small">Print at 100% (Actual size), not Fit to page.</p>
-    <div class="pl-actions"><button type="button" data-save>Download the PDF</button><a class="pl-jump" href="#pl-preview">See preview</a></div>
+    <div class="pl-actions pl-output"><button type="button" data-save>Download the PDF</button><button type="button" data-print><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7h-3M6 14h12v7H6zM17 11h1"/></svg>Print now</button><a class="pl-jump" href="#pl-preview">See preview</a></div>
     <p class="pl-small" id="pl-storage" role="status"></p>
-    <button class="pl-link" id="pl-reset" type="button">Start over</button>
+    <div class="pl-files">
+     <button class="pl-link" id="pl-save" type="button">Save a Placard file</button>
+     <button class="pl-link" id="pl-choose" type="button">Open a saved file</button>
+     <input type="file" id="pl-open" accept=".json,application/json" hidden>
+     <button class="pl-link" id="pl-reset" type="button">Finish and clear</button>
+    </div>
+    <p class="pl-small">Save your file before leaving or refreshing. This tab forgets your show when you leave.</p>
    </div>
   </div>
   <div class="pl-preview" id="pl-preview" tabindex="-1">
@@ -76,7 +82,7 @@
 
    <p id="pl-caption"></p>
    <p id="pl-issue" role="status"></p>
-   <div class="pl-actions"><button type="button" data-save>Download the PDF</button><a href="#pl-works" class="pl-jump">Edit works</a></div>
+   <div class="pl-actions pl-output"><button type="button" data-save>Download the PDF</button><button type="button" data-print><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7h-3M6 14h12v7H6zM17 11h1"/></svg>Print now</button><a href="#pl-works" class="pl-jump">Edit works</a></div>
   </div>
  </div>
  <dialog id="pl-confirm" aria-labelledby="pl-question">
@@ -87,6 +93,8 @@
   const settings = [...root.querySelectorAll('[data-setting]')];
   const fields = [...root.querySelectorAll('[data-work]')];
   const downloads = [...root.querySelectorAll('[data-save]')];
+  const prints = [...root.querySelectorAll('[data-print]')];
+  root.querySelectorAll('input,select').forEach(input => input.setAttribute('autocomplete','off'));
   const blank = () => ({
     title:'',year:'',medium:'',height:'',width:'',depth:'',status:'price',price:'',
     url:'',image:'',w:0,h:0,selected:true
@@ -103,39 +111,116 @@
     ['August, Still Burning',52,52,'$4,800'],
     ['The Long Way Home',44,85,'$4,600']
   ].map(([title,h,w,price,status='price']) => ({...blank(),title,status,height:String(h),width:String(w),price,medium:'Oil on canvas',year:'2026'}));
-  let mode="label", model=fresh(), active=0, page=0, db=null, samplePhotos=null;
+  let mode="label", model=fresh(), active=0, page=0, samplePhotos=null;
   let result, isSample, busy=false, renderTimer;
   const current = () => model.works[active];
   const filled = work => work.status !== 'price' || ['title','medium','year','height','width','depth','price','image'].some(k => work[k].trim());
   const artworkName = i => model.works[i].title.trim() || 'Work ' + (i+1);
-  const storageText = 'Your works are saved in this browser on this device.';
-  const noStorage = 'This browser couldn’t save your changes. Download the PDF before closing this page.';
-
-  function load() {
-    return new Promise((resolve,reject) => {
-      const request = indexedDB.open('boing-placard',1);
-      request.onupgradeneeded = () => request.result.createObjectStore('shows');
-      request.onerror = request.onblocked = () => reject();
-      request.onsuccess = () => {
-        db = request.result;
-        db.onversionchange = () => { db.close(); db=null; get('storage').textContent=noStorage; };
-        const read=db.transaction('shows').objectStore('shows').get('current');
-        read.onerror=()=>reject();
-        read.onsuccess=()=>resolve(read.result);
-      };
+  // One show per visit. Never inspect or overwrite an earlier visitor's database.
+  let visit = 0, revision = 0, photoUrl;
+  const files = new Set();
+  const maxBytes = 64 * 1024 * 1024;
+  function changed() {
+    revision++;
+    get('storage').textContent = '';
+    window.BoingPrint?.clear();
+  }
+  function newShow(data = fresh()) {
+    visit++;
+    changed();
+    clearTimeout(renderTimer);
+    const dialog = get('confirm');
+    dialog.onclose = null;
+    if (dialog.open) dialog.close();
+    get('question').textContent = get('warning').textContent = '';
+    for (const url of files) URL.revokeObjectURL(url);
+    files.clear();
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = undefined;
+    get('file').value = get('open').value = '';
+    get('feedback').textContent = '';
+    busy = get('pick').disabled = false;
+    active = page = 0;
+    mode = 'label';
+    model = data;
+    sync();
+  }
+  function hasWork() {
+    return JSON.stringify(model) !== JSON.stringify(fresh());
+  }
+  // Accept only the fields the maker can produce. Never fetch a file's links or photos.
+  function readShow(data) {
+    function valid(ok) { if (!ok) throw new Error('Invalid Placard file'); }
+    valid(data?.placard === 1 && Array.isArray(data.works) && data.works.length && data.settings);
+    const pick = (obj, defaults, controls) => {
+      valid(obj && typeof obj === 'object' && !Array.isArray(obj));
+      const record = {...defaults};
+      for (const key of Object.keys(defaults)) {
+        const value = obj[key];
+        valid(typeof value === typeof defaults[key]);
+        const field = controls.find(el => (el.dataset.setting || el.dataset.work) === key);
+        if (field?.options) valid([...field.options].some(o => o.value === value));
+        if (typeof value === 'string' && key !== 'image') {
+          valid(!/[\r\n\0]/.test(value) && value.length <= (field?.maxLength > 0 ? field.maxLength : 4096));
+        }
+        record[key] = value;
+      }
+      return record;
+    };
+    const settingsCopy = pick(data.settings, fresh().settings, settings);
+    const works = data.works.map(raw => {
+      const work = pick(raw, blank(), fields);
+      if (work.image) {
+        valid(work.image.length < 1024 * 1024 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(work.image));
+        valid([work.w,work.h].every(n => Number.isInteger(n) && n >= 1 && n <= 360));
+      } else valid(work.w === 0 && work.h === 0);
+      return work;
     });
+    return {settings:settingsCopy, works};
   }
-  function save(clear=false) {
-    if (!db) { get('storage').textContent=noStorage; return; }
+  get('save').onclick = () => {
+    const status = get('storage');
+    if (!hasWork()) { status.textContent = 'Add your details or a work first.'; return; }
+    if (busy) { status.textContent = 'Wait for the photograph to finish loading.'; return; }
     try {
-      const tx = db.transaction('shows','readwrite');
-      tx.oncomplete = () => { get('storage').textContent = clear ? 'Your saved details have been cleared.' : storageText; };
-      tx.onabort = () => { get('storage').textContent = clear ? 'Couldn’t clear the saved copy. Please try again.' : noStorage; };
-      const store = tx.objectStore('shows');
-      if (clear) store.delete('current');
-      else store.put(model,'current');
-    } catch { get('storage').textContent=noStorage; }
-  }
+      const data = {placard:1,...model};
+      readShow(data);
+      const file = new Blob([JSON.stringify(data)], {type:'application/json'});
+      if (file.size > maxBytes) { status.textContent = 'This file is over 64 MB. Save the PDF or use fewer photos.'; return; }
+      const a = document.createElement('a');
+      const url = a.href = URL.createObjectURL(file);
+      files.add(url);
+      a.download = 'Show.placard.json';
+      document.body.append(a);
+      try { a.click(); } finally {
+        a.remove();
+        setTimeout(() => { if (files.delete(url)) URL.revokeObjectURL(url); }, 30000);
+      }
+      status.textContent = 'Keep your file private. It includes the works, prices and photos.';
+    } catch { status.textContent = 'Couldn’t save the show. Check the details and try again.'; }
+  };
+  get('choose').onclick = () => get('open').click();
+  get('open').onchange = async e => {
+    const file = e.target.files[0], token = visit;
+    e.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > maxBytes) throw new Error();
+      const text = await file.text();
+      if (visit !== token) return;
+      const data = readShow(JSON.parse(text));
+      const open = () => {
+        newShow(data);
+        get('storage').textContent = 'Show opened.';
+        fields[0].focus();
+      };
+      if (hasWork() || busy) confirmAction('Open this Placard file?', 'Open file',
+        'This replaces the show and unsaved changes in this tab. Your saved files stay on this device.', open);
+      else open();
+    } catch {
+      if (visit === token) get('storage').textContent = 'Choose a saved Placard file up to 64 MB. Your current show is unchanged.';
+    }
+  };
   function photo(source) {
     return new Promise((resolve,reject) => {
       const img=new Image();
@@ -200,9 +285,9 @@
     box.append(intro);
     model.works.forEach((w,i)=>{
       const row=document.createElement('div'), pick=document.createElement('input'), edit=document.createElement('button');
-      pick.type='checkbox';pick.checked=w.selected;
+      pick.type='checkbox';pick.autocomplete='off';pick.checked=w.selected;
       pick.setAttribute('aria-label','Print '+artworkName(i));
-      pick.onchange=()=>{ w.selected=pick.checked;page=0;save();render(); };
+      pick.onchange=()=>{ w.selected=pick.checked;page=0;changed();render(); };
       edit.type='button';edit.textContent=artworkName(i);
       edit.setAttribute('aria-pressed',String(i===active));
       edit.onclick=()=>{ active=i; sync(); focusEditor(); };
@@ -220,7 +305,7 @@
   }
   function setWarning(text) {
     get('issue').textContent=get('error').textContent=text;
-    downloads.forEach(b=>{b.disabled=Boolean(text)||busy;});
+    [...downloads,...prints].forEach(b=>{b.disabled=Boolean(text)||busy;});
   }
   function render() {
     clearTimeout(renderTimer);
@@ -286,7 +371,7 @@
     if(work && mode!=='list')page=currentPage();
     get('feedback').textContent='';
     updateFields();
-    save();
+    changed();
     clearTimeout(renderTimer);
     renderTimer=setTimeout(render,65);
   }
@@ -296,16 +381,41 @@
     get('warning').textContent=warning+' This cannot be undone.';
     get('yes').textContent=action;
     dialog.returnValue='cancel';
-    dialog.onclose=()=>{ if(dialog.returnValue==='yes')yes(); };
+    dialog.onclose=()=>{
+      dialog.onclose=null;
+      get('question').textContent=get('warning').textContent='';
+      if(dialog.returnValue==='yes')yes();
+    };
     dialog.showModal();
   }
-  async function download() {
+  async function output(printing) {
+    const token = visit, edit = revision;
     render();
-    if(isSample && model.settings.list)await samplePictures();
+    if (isSample && model.settings.list) await samplePictures();
+    if (visit !== token || edit !== revision) return;
     render();
-    if(!result||busy||get('issue').textContent)return;
-    try {engine.pdf(result.pages).save(isSample?'Placard sample.pdf':'Placard.pdf');}
-    catch {setWarning('The PDF could not be saved. Try again with fewer works.');}
+    if (!result || busy || get('issue').textContent) return;
+    try {
+      if (printing) {
+        const pages = result.pages;
+        await window.BoingPrint.pages(pages[0].width, pages[0].height, pages.length, (svg, i, pending) => {
+          // Use the approved sheet, excluding template outlines that do not print.
+          const sheet = pages[i];
+          const html = engine.svg({...sheet,items:sheet.items.filter(item => item.type !== 'guide' || item.print)});
+          const contents = new DOMParser().parseFromString(html, 'image/svg+xml').documentElement;
+          if (contents.localName !== 'svg') throw new Error('Invalid sheet');
+          svg.append(...contents.children);
+          for (const img of svg.querySelectorAll('image')) {
+            pending.push(new Promise((resolve,reject) => { img.onload = resolve; img.onerror = reject; }));
+          }
+        });
+      } else engine.pdf(result.pages).save(isSample?'Placard sample.pdf':'Placard.pdf');
+    } catch {
+      if (visit !== token || edit !== revision) return;
+      const message = printing ? 'Couldn’t open the print window. Download the PDF to print instead.' :
+        'The PDF could not be saved. Try again with fewer works.';
+      get('error').textContent = get('issue').textContent = message;
+    }
   }
   get('add').onclick=()=>{
     if(!filled(current())) {
@@ -314,17 +424,19 @@
     }
     const unfinished=model.works.findIndex(w=>!filled(w));
     active=unfinished>=0?unfinished:model.works.push(blank())-1;
-    save();sync();focusEditor();
+    changed();sync();focusEditor();
   };
-  get('delete').onclick=()=>confirmAction('Remove “'+artworkName(active)+'”?','Remove','This removes the work and its photo from this browser.',()=>{
+  get('delete').onclick=()=>confirmAction('Remove “'+artworkName(active)+'”?','Remove','This removes the work and its photo from this show.',()=>{
     model.works.splice(active,1);
     if(!model.works.length)model.works.push(blank());
     active=Math.min(active,model.works.length-1);
-    get('feedback').textContent='';page=0;save();sync();
+    get('feedback').textContent='';page=0;changed();sync();
   });
-  get('reset').onclick=()=>confirmAction('Start over?','Start over','This clears all Placard works, photos and settings saved in this browser.',()=>{
-    model=fresh();active=page=0;get('feedback').textContent='';save(true);sync();
-  });
+  get('reset').onclick=()=>confirmAction('Finish and clear this show?', 'Finish and clear',
+    'This clears your works, photos, prices and details from this tab. Saved files stay on your device.', () => {
+      newShow();
+      settings[0].focus();
+    });
   get('pick').onclick=()=>get('file').click();
   get('file').onchange=async e=>{
     const file=e.target.files[0]; e.target.value='';
@@ -332,19 +444,22 @@
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
       get('feedback').textContent='Choose a JPEG, PNG or WebP photo.';return;
     }
-    const target=current(), url=URL.createObjectURL(file);
+    const token=visit, target=current(), url=photoUrl=URL.createObjectURL(file);
     busy=true;get('pick').disabled=true;render();
     try {
       const pic=await photo(url);
-      if(model.works.includes(target)) {
-        Object.assign(target,pic);save();updateFields();
+      if(token===visit && model.works.includes(target)) {
+        Object.assign(target,pic);changed();updateFields();
         get('feedback').textContent=model.settings.list?'':'Turn on Add a price list to print the photo.';
       }
-    } catch {get('feedback').textContent='Couldn’t open this photo. Try a JPEG, PNG or WebP.';}
-    finally {URL.revokeObjectURL(url);busy=false;get('pick').disabled=false;render();}
+    } catch {if(token===visit)get('feedback').textContent='Couldn’t open this photo. Try a JPEG, PNG or WebP.';}
+    finally {
+      URL.revokeObjectURL(url);
+      if (token===visit) {photoUrl=undefined;busy=false;get('pick').disabled=false;render();}
+    }
   };
   get('unphoto').onclick=()=>confirmAction('Remove the photo for “'+artworkName(active)+'”?','Remove','This clears the photo from the price list. Your original file stays on your device.',()=>{
-    Object.assign(current(),{image:'',w:0,h:0});save();updateFields();render();
+    Object.assign(current(),{image:'',w:0,h:0});changed();updateFields();render();
   });
   function currentPage() {
     const index=model.works.slice(0,active).filter(w=>w.selected&&filled(w)).length;
@@ -357,15 +472,22 @@
   });
   get('prev').onclick=()=>{page--;render();};
   get('next').onclick=()=>{page++;render();};
-  downloads.forEach(button=>{button.onclick=download;});
+  downloads.forEach(button=>{button.onclick=()=>output(false);});
+  prints.forEach(button=>{button.onclick=()=>output(true);});
   for(const input of [...settings,...fields]){
     input.addEventListener(input.matches('select,[type="checkbox"]')?'change':'input',()=>update(input));
   }
-  root.inert=true;
-  load().then(saved=>{
-    if(saved?.works?.length && saved.settings){model=saved;if(model.settings.qrOn===undefined)model.settings.qrOn=true;}
-    get('storage').textContent=storageText;
-  }).catch(()=>{get('storage').textContent=noStorage;}).finally(()=>{
-    root.inert=false;sync();
+  newShow();
+  window.addEventListener('pagehide', () => newShow());
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) newShow();
+    // Some browsers refill native controls at the end of the navigation.
+    const token = visit;
+    setTimeout(() => {
+      if (token === visit) {
+        get('open').value = get('file').value = '';
+        sync();
+      }
+    }, 0);
   });
 })();

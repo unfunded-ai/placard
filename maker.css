@@ -107,3 +107,24 @@
 /* Your website sits under the cm tick box with the same air as the fields above it */
 [data-pl] .pl-check+label{margin-top:18px}
 [data-pl] .pl-check+label+.pl-small{margin-top:8px}
+
+/* Keep the original desktop preview and the narrow-screen jump controls. */
+[data-pl] .pl-end,[data-pl] .pl-preview{container-type:inline-size}
+[data-pl] .pl-output{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+[data-pl] .pl-output button{padding:8px 6px;min-height:50px}
+[data-pl] .pl-output [data-save]{max-width:none}
+[data-pl] .pl-output [data-print]{background:white;gap:8px;border:1px solid var(--pl-line)}
+[data-pl] .pl-output .pl-jump{grid-column:1/-1}
+[data-pl] .pl-files{display:flex;flex-wrap:wrap;align-items:center;gap:0 15px}
+[data-pl] .pl-files #pl-reset{margin:0}
+@media(max-width:760px),(max-height:600px){[data-pl] .pl-end .pl-output{display:grid}}
+@container(max-width:350px){
+ [data-pl] .pl-output button{font-size:14px;padding-inline:3px}
+ [data-pl] .pl-output [data-save]::before{display:none}
+}
+@media(max-width:359px){.app-placard header nav{gap:10px;font-size:14px}}
+@container(max-width:425px){
+ [data-pl] .pl-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+ [data-pl] .pl-files .pl-link{padding:0;font-size:14px}
+ [data-pl] .pl-files #pl-reset{grid-column:1/-1}
+}

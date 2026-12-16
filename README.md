@@ -21,7 +21,7 @@ Nothing is uploaded. Everything happens in your own browser.
 - **Ready for label sheets.** 2 × 4 inch labels, ten to a sheet (Avery 5163), or 3 × 5 inch cards, three to a sheet (Avery 5388). On plain paper or A4, with cut marks.
 - **The red dot.** Sold on opening night? Mark the work Sold and print one new label, with the red dot every artist hopes for.
 - **A price list for your table.** One row per work, with a small picture, in the same PDF.
-- **It remembers your works.** Next time, change a price or swap a few works, and print again.
+- **Keep an editable copy.** Choose **Save a Placard file** before leaving or refreshing. Next time, choose **Open a saved file** to change a price or add a work.
 
 ## Use it
 
@@ -29,11 +29,13 @@ At [boing.land/placard](https://boing.land/placard/), or from this folder: downl
 
 Step by step: [boing.land/placard/setup](https://boing.land/placard/setup/).
 
-Print at 100% (Actual size), not Fit to page.
+Choose **Print now** to open the print window or **Download the PDF** to keep a printable copy. Print at **100%** (Actual size).
+
+Use **Finish and clear** to remove your show from this tab. Placard starts fresh when you leave or refresh. It does not open older browser drafts. Your downloaded files stay on your device. Keep the Placard file private because it contains your works, photos and prices.
 
 ## What is here
 
-`index.html` is the label maker on its own. `placard.js` lays out the labels and the price list, and `placard-app.js` is the form and the preview. The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `licenses/qrcode-generator-MIT.txt`). The sample pictures in `samples/` show a made-up artist. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+`index.html` is the label maker on its own. `placard.js` lays out the labels and the price list, `placard-app.js` is the form and the preview, and `print.js` prepares the sheets for the print window. The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `licenses/qrcode-generator-MIT.txt`). The sample pictures in `samples/` show a made-up artist. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 
 ---
 
