@@ -243,7 +243,11 @@
   function samplePictures() {
     if (!samplePhotos) {
       samplePhotos=Promise.all(sample.map(async (w,i)=>{
-        try {Object.assign(w,await photo(new URL((root.dataset.samples||'../folio/')+'sample-'+(i+1)+'.jpg',base).href));}
+        // A local file cannot be drawn back out of a canvas in some browsers.
+        // Use the supplied JPEG thumbnails in that case. No network is needed.
+        const preview = location.protocol === 'file:' && window.placardSamples?.[i];
+        const source = preview || new URL((root.dataset.samples||'../folio/')+'sample-'+(i+1)+'.jpg',base).href;
+        try {Object.assign(w,await photo(source));}
         catch { /* Labels still work if a bundled example image isn't available. */ }
       }));
       samplePhotos.then(()=>{ if (isSample) render(); });
