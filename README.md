@@ -4,7 +4,7 @@
 
 <p align="center"><b>Wall labels for artists, with a QR code. A visitor scans the label and lands on the work, on your own website.</b></p>
 
-<p align="center"><a href="https://boing.land/placard/"><b>boing.land/placard</b></a> · Use it now, nothing to install · Any web browser</p>
+<p align="center"><a href="https://unfunded.ai/placard/"><b>unfunded.ai/placard</b></a> · Use it now, nothing to install · Any web browser</p>
 
 ---
 
@@ -25,9 +25,9 @@ Nothing is uploaded. Everything happens in your own browser.
 
 ## Use it
 
-At [boing.land/placard](https://boing.land/placard/), or from this folder: download it (green **Code** button, then **Download ZIP**), unzip, and double-click `index.html`. It works offline.
+At [unfunded.ai/placard](https://unfunded.ai/placard/), or from this folder: download it (green **Code** button, then **Download ZIP**), unzip, and double-click `index.html`. It works offline.
 
-Step by step: [boing.land/placard/setup](https://boing.land/placard/setup/).
+Step by step: [unfunded.ai/placard/setup](https://unfunded.ai/placard/setup/).
 
 Choose **Print now** to open the print window or **Download the PDF** to keep a printable copy. Print at **100%** (Actual size).
 
@@ -39,6 +39,6 @@ Use **Finish and clear** to remove your show from this tab. Placard starts fresh
 
 ---
 
-<p align="center"><a href="https://boing.land/placard/"><b>boing.land/placard</b></a> · <a href="https://boing.land/apps/">All the apps</a> · <a href="https://boing.land/journal/">Journal</a> · <a href="LICENSE">License</a></p>
+<p align="center"><a href="https://unfunded.ai/placard/"><b>unfunded.ai/placard</b></a> · <a href="https://unfunded.ai/apps/">All the apps</a> · <a href="https://unfunded.ai/journal/">Journal</a> · <a href="LICENSE">License</a></p>
 
-<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://boing.land"><b>boing.land</b></a>. Real software by one person.</p>
+<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person.</p>
