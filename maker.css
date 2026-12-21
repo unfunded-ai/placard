@@ -23,7 +23,7 @@
 [data-pl] :is(input:not([type="checkbox"]),select):hover{border-color:#9B9BA1}
 [data-pl] :is(input:not([type="checkbox"]),select):focus{border-color:var(--pl-accent);outline:3px solid #e8402f24}
 [data-pl] input[type="checkbox"]{margin:0;width:20px;height:20px;accent-color:var(--pl-accent);cursor:pointer;flex:none}
-[data-pl] .pl-check{flex-direction:row;align-items:center;gap:10px;margin-top:15px;color:var(--pl-ink);font-size:16px;cursor:pointer;min-height:26px}
+[data-pl] .pl-check{flex-direction:row;align-items:center;gap:10px;margin-top:15px;color:var(--pl-ink);font-size:16px;cursor:pointer;min-height:44px}
 [data-pl] .pl-qr{margin-top:18px}
 [data-pl] :is(.pl-small,#pl-hint,#pl-caption,#pl-rows p,#pl-page,#pl-issue,#pl-error){color:var(--pl-soft);font-size:15px;line-height:1.4;font-weight:400;letter-spacing:0}
 [data-pl] :is(.pl-small,#pl-caption,#pl-issue,#pl-error):not(:empty){margin-top:11px}
@@ -57,7 +57,7 @@
 [data-pl] #pl-rows button[aria-pressed="true"]::after{content:"Editing";margin-left:auto;padding-left:10px;font-weight:500;color:var(--pl-soft);font-size:14px}
 [data-pl] .pl-preview{position:sticky;top:22px;min-width:0;scroll-margin-top:18px}
 [data-pl] .pl-tabs{display:flex;gap:3px;padding:3px;background:var(--pl-grey);border-radius:13px}
-[data-pl] .pl-tabs button{flex:1;border-radius:10px;background:none;color:var(--pl-soft);min-height:40px;font-size:15px;padding:6px}
+[data-pl] .pl-tabs button{flex:1;border-radius:10px;background:none;color:var(--pl-soft);min-height:44px;font-size:15px;padding:6px}
 [data-pl] .pl-tabs button[aria-pressed="true"],[data-pl] .pl-tabs button[aria-pressed="true"]:hover:not(:disabled){background:white;color:var(--pl-ink);box-shadow:0 1px 3px #0002}
 [data-pl] .pl-sheet{margin-top:16px;display:grid;place-items:center;padding:clamp(18px,2.1vw,32px);min-height:190px;background:var(--pl-grey);border-radius:24px}
 [data-pl] #pl-view{width:100%;min-width:0;max-width:clamp(240px,calc((100svh - 315px)*.70),500px)}
@@ -66,7 +66,7 @@
 [data-pl] #pl-view svg{display:block;overflow:hidden;width:100%;height:auto;background:#fff;box-shadow:0 8px 22px #0002}
 [data-pl] .pl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 [data-pl] .pl-bar>div{display:grid;grid-template-columns:repeat(2,78px);gap:6px}
-[data-pl] .pl-bar button{min-height:36px;font-size:15px;padding:6px 8px}
+[data-pl] .pl-bar button{min-height:44px;font-size:15px;padding:6px 8px}
 [data-pl] [data-save]::before{content:"";flex:none;width:8px;height:8px;background:var(--pl-accent);border-radius:50%;margin-right:9px}
 [data-pl] .pl-preview .pl-actions{justify-content:center}
 [data-pl] .pl-preview [data-save]{max-width:248px;min-height:48px}
@@ -110,7 +110,7 @@
 
 /* Keep the original desktop preview and the narrow-screen jump controls. */
 [data-pl] .pl-end,[data-pl] .pl-preview{container-type:inline-size}
-[data-pl] .pl-output{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+[data-pl] .pl-output{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 [data-pl] .pl-output button{padding:8px 6px;min-height:50px}
 [data-pl] .pl-output [data-save]{max-width:none}
 [data-pl] .pl-output [data-print]{background:white;gap:8px;border:1px solid var(--pl-line)}
@@ -128,3 +128,7 @@
  [data-pl] .pl-files .pl-link{padding:0;font-size:14px}
  [data-pl] .pl-files #pl-reset{grid-column:1/-1}
 }
+html[lang=es] [data-pl] #pl-rows button[aria-pressed="true"]::after{content:"Editando"}   /* (21 Dec 2026) */
+[data-pl] #pl-rows .pl-tick{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:0 -8px 0 -11px;cursor:pointer}   /* (21 Dec 2026) a 44px place to tap the tick */
+[data-pl] #pl-rows .pl-tick input{width:22px;height:22px;margin:0}
+html[lang=es] [data-pl] .pl-bar>div{grid-template-columns:repeat(2,88px)}   /* (21 Dec 2026) Atrás / Siguiente get side room, both the same width */

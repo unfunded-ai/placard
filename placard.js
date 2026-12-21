@@ -6,6 +6,18 @@
   'use strict';
 
   const BLACK = '#111111', GREY = '#616161', SOLD = '#E8402F';
+  /* (21 Dec 2026) the Spanish page (/es/placard/) prints Spanish labels and messages: T(english) gives the Spanish words there */
+  const ES = !!(root.document && (root.document.documentElement.lang || '').slice(0, 2) === 'es');
+  const WORDS = {
+    'Sold': 'Vendida', 'Not for sale': 'No está a la venta', 'Price on request': 'Precio a consultar', 'Price list': 'Lista de precios',
+    'Page %1 of %2': 'Página %1 de %2', 'Work %1. ': 'Obra %1. ', 'Wall labels': 'Etiquetas de pared', 'Choose a work to print.': 'Elige una obra para imprimir.',
+    'Enter measurements as positive numbers to show both units.': 'Escribe las medidas como números positivos para mostrar las dos unidades.',
+    'Shorten the %1 to fit.': 'Acorta %1 para que quepa.', 'title': 'el título', 'price': 'el precio', 'medium or year': 'la técnica o el año', 'artist name': 'el nombre del artista', 'year': 'el año', 'medium': 'la técnica', 'measurements': 'las medidas',
+    'Use a shorter web address so the QR code is easy to scan.': 'Usa una dirección web más corta para que el código QR se lea fácil.',
+    'Check the web address for the QR code.': 'Revisa la dirección web del código QR.', ' in': ' pulg.'
+  };
+  const T = (en, a, b) => String(ES && WORDS[en] != null ? WORDS[en] : en).replace('%1', a).replace('%2', b);
+  root.PlacardT = T; root.PlacardES = ES;
   const FONT = "Helvetica, Arial, 'Liberation Sans', sans-serif";
   const clean = value => String(value ?? '').replace(/[\s\x00-\x1F]+/g, ' ').trim().normalize('NFC');
   const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -30,26 +42,26 @@
     const values = [work.height, work.width, work.depth].map(clean).filter(Boolean);
     if (!values.length) return [];
     const cm = settings.unit === 'cm';
-    const lines = [values.join(' x ') + (cm ? ' cm' : ' in')];
+    const lines = [values.join(' x ') + (cm ? ' cm' : T(' in'))];
     if (!settings.dual) return lines;
     const numbers = values.map(v => /^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(v) ? Number(v.replace(',', '.')) : NaN);
     if (!numbers.every(n => Number.isFinite(n) && n > 0)) {
-      warn('Enter measurements as positive numbers to show both units.');
+      warn(T('Enter measurements as positive numbers to show both units.'));
       return lines;
     }
     const other = numbers.map(n => {
       const value = cm ? n / 2.54 : n * 2.54;
       return Math.round(value * 10) / 10 || Number(value.toPrecision(2));
     });
-    lines.push(other.join(' x ') + (cm ? ' in' : ' cm'));
+    lines.push(other.join(' x ') + (cm ? T(' in') : ' cm'));
     return lines;
   }
 
   function sale(work) {
     switch (work.status) {
-      case 'sold': return 'Sold';
-      case 'nfs': return 'Not for sale';
-      case 'request': return 'Price on request';
+      case 'sold': return T('Sold');
+      case 'nfs': return T('Not for sale');
+      case 'request': return T('Price on request');
       default: return clean(work.price);
     }
   }
@@ -94,7 +106,7 @@
       const fit = chars.slice(0, low).join('');
       if (last) {
         result.push(fit.trimEnd() + suffix);
-        warn('Shorten the ' + field + ' to fit.');
+        warn(T('Shorten the %1 to fit.', T(field)));
         break;
       }
       const at = fit.lastIndexOf(' ');
@@ -129,7 +141,7 @@
       if (cache.has(address)) return cache.get(address);
       // A long address would make modules too small for a compact printed label.
       if (address.length > 320) {
-        warn('Use a shorter web address so the QR code is easy to scan.');
+        warn(T('Use a shorter web address so the QR code is easy to scan.'));
         return null;
       }
       // Match the gallery example’s error correction on short links.
@@ -152,7 +164,7 @@
       cache.set(address, matrix);
       return matrix;
     } catch (_) {
-      warn('Check the web address for the QR code.');
+      warn(T('Check the web address for the QR code.'));
       return null;
     }
   }
@@ -179,7 +191,7 @@
       right = qrX - 4;
     }
     const width = right - tx;
-    const sold = facts.sold && !settings.hidePrices;
+    const sold = facts.sold;   // (21 Dec 2026) a sold work keeps its red dot even when prices are hidden
     const radius = h / 12;
     const dotTop = y + h - pad - radius * 2;
 
@@ -199,7 +211,7 @@
     write(facts.year, 'year', 8.5, 11, 1, false, '#333333');
     write(facts.medium, 'medium', 8.5, 11, 2, false, '#333333');
     for (const value of facts.sizes) write(value, 'measurements', 8.5, 11, 1, false, '#333333');
-    if (sold) soldDot(page, right - radius, dotTop + radius, radius);
+    if (sold) soldDot(page, right - radius, y + h - pad - 3.6 * scale, radius);   // (21 Dec 2026) the dot is centred on the price / Sold line
     if (!settings.hidePrices && facts.price) {
       const price = lines(facts.price, 10 * scale, true, width, 1, warn, 'price')[0];
       text(page, price, tx, y + h - pad, 10 * scale, true);
@@ -234,8 +246,8 @@
         sheets.push(page);
         const artist = lines(f.artist, 16, true, right - margin - 115, 1, s => warnings.add(s), 'artist name');
         text(page, artist[0], margin, 70, 16, true, BLACK);
-        if (artist.length) text(page, 'Price list', right, 70, 11, false, '#686868', 'right');
-        else text(page, 'Price list', margin, 70, 16, true, BLACK);
+        if (artist.length) text(page, T('Price list'), right, 70, 11, false, '#686868', 'right');
+        else text(page, T('Price list'), margin, 70, 16, true, BLACK);
         rule(page, margin, 84, right - margin, 0.6, '#D2D2D7');
         y = first;
       } else {
@@ -255,11 +267,11 @@
         baseline += 13;
       }
       price.forEach((value, i) => text(page, value, right, y + 16 + i * 13, 11, true, BLACK, 'right'));
-      if (f.sold) soldDot(page, right - measure('Sold', 11, true) - 6.2, y + 12, 4.2);
+      if (f.sold) soldDot(page, right - measure(T('Sold'), 11, true) - 6.2, y + 12, 4.2);
       y += height;
     }
     if (sheets.length > 1) sheets.forEach((p, i) => {
-      text(p, 'Page ' + (i + 1) + ' of ' + sheets.length, p.width / 2, p.height - 32, 8, false, GREY, 'center');
+      text(p, T('Page %1 of %2', i + 1, sheets.length), p.width / 2, p.height - 32, 8, false, GREY, 'center');
     });
   }
 
@@ -269,7 +281,7 @@
     const pages = [], warnings = new Set(), codes = new Map();
     const artist = clean(settings.artist);
     const facts = works.map((work, index) => {
-      const warn = message => warnings.add('Work ' + (index + 1) + '. ' + message);
+      const warn = message => warnings.add((clean(work.title) ? (ES ? '«' + clean(work.title) + '». ' : '“' + clean(work.title) + '”. ') : T('Work %1. ', index + 1)) + message);   // (21 Dec 2026) named by its title
       const entry = {
         artist, title: clean(work.title), medium: clean(work.medium), year: clean(work.year),
         sold: work.status === 'sold', price: sale(work), sizes: dimensions(settings, work, warn), photo: settings.list ? photo(work) : null, warn
@@ -339,11 +351,11 @@
   }
 
   function pdf(pages) {
-    if (!pages.length) throw new Error('Choose a work to print.');
+    if (!pages.length) throw new Error(T('Choose a work to print.'));
     const doc = new root.jspdf.jsPDF({
       unit: 'pt', format: [pages[0].width, pages[0].height], compress: true, putOnlyUsedFonts: true
     });
-    doc.setProperties({title: 'Wall labels', creator: 'Placard'});
+    doc.setProperties({title: T('Wall labels'), creator: 'Placard'});
     pages.forEach((page, index) => {
       if (index) doc.addPage([page.width, page.height]);
       for (const item of page.items) {
