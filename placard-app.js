@@ -16,7 +16,7 @@
     ['Depth<input','Profundidad<input'],['placeholder="Optional"','placeholder="Opcional"'],['Availability<select','Disponibilidad<select'],
     ['>For sale<','>A la venta<'],['>Sold<','>Vendida<'],['>Not for sale<','>No está a la venta<'],['>Price on request<','>Precio a consultar<'],
     ['Price<input','Precio<input'],['Include the currency symbol. The price prints as typed.','Incluye el símbolo de la moneda. El precio se imprime tal como lo escribes.'],
-    ['Web address for this work<input','Dirección web de esta obra<input'],['placeholder="https://yourname.com/saffron-weather"','placeholder="https://tunombre.com/clima-de-azafran"'],
+    ['Web address for this work<input','Dirección web de esta obra<input'],['>The label’s QR code opens this page. Leave it empty to use your website.<','>El código QR de la etiqueta abre esta página. Déjalo vacío para usar tu sitio web.<'],['placeholder="https://yourname.com/saffron-weather"','placeholder="https://tunombre.com/clima-de-azafran"'],
     ['The QR code on this label opens this page.','El código QR de esta etiqueta abre esta página.'],['>Add a photo<','>Agregar una foto<'],['>Remove photo<','>Quitar la foto<'],
     ['>Optional, for the price list<','>Opcional, para la lista de precios<'],['>Add a work<','>Agregar una obra<'],['>Remove work<','>Quitar la obra<'],
     ['>Print options<','>Opciones de impresión<'],['Paper<select','Papel<select'],['>US Letter<','>Carta<'],['Label size<select','Tamaño de etiqueta<select'],
@@ -90,7 +90,8 @@
       <label>Availability<select data-work="status"><option value="price">For sale</option><option value="sold">Sold</option><option value="nfs">Not for sale</option><option value="request">Price on request</option></select></label>
       <label id="pl-price">Price<input data-work="price" maxlength="40" placeholder="$3,400" aria-description="Include the currency symbol. The price prints as typed."></label>
      </div>
-     <label id="pl-link">Web address for this work<input data-work="url" type="url" placeholder="https://yourname.com/saffron-weather" autocapitalize="none" spellcheck="false" aria-description="The QR code on this label opens this page."></label>
+     <label id="pl-link">Web address for this work<input data-work="url" type="url" placeholder="https://yourname.com/saffron-weather" autocapitalize="none" spellcheck="false" aria-describedby="pl-link-note"></label>
+     <p class="pl-small" id="pl-link-note">The label’s QR code opens this page. Leave it empty to use your website.</p>
      <div class="pl-photo">
       <img id="pl-thumb" width="54" height="54" alt="" hidden>
       <button type="button" id="pl-pick">Add a photo</button>
