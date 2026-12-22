@@ -35,10 +35,12 @@ Use **Finish and clear** to remove your show from this tab. Placard starts fresh
 
 ## What is here
 
-`index.html` is the label maker on its own. `placard.js` lays out the labels and the price list, `placard-app.js` is the form and the preview, and `print.js` prepares the sheets for the print window. The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `licenses/qrcode-generator-MIT.txt`). The sample pictures in `samples/` show a made-up artist. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+`index.html` is the label maker on its own. `placard.js` lays out the labels and the price list, `placard-app.js` is the form and the preview, and `print.js` prepares the sheets for the print window. The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `licenses/qrcode-generator-MIT.txt`). The sample pictures in `samples/` show a made-up artist and were made with AI. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+
+On unfunded.ai itself, Cloudflare counts page views, without cookies, and opening Placard, making a PDF and printing each ask for one empty address (`/opened/placard`, `/count/placard-pdf`, `/count/placard-print`), so they can be counted. Nothing you typed is in it. A copy anywhere else does neither. How unfunded.ai counts: [Privacy](https://unfunded.ai/license/#privacy).
 
 ---
 
 <p align="center"><a href="https://unfunded.ai/placard/"><b>unfunded.ai/placard</b></a> · <a href="https://unfunded.ai/apps/">All the apps</a> · <a href="https://unfunded.ai/journal/">Journal</a> · <a href="LICENSE">License</a></p>
 
-<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person.</p>
+<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person. AI writes the code: <a href="https://unfunded.ai/about/">how it is made</a>.</p>

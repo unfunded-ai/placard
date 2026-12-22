@@ -305,7 +305,7 @@
     if (!samplePhotos) {
       samplePhotos=Promise.all(sample.map(async (w,i)=>{
         // A local file cannot be drawn back out of a canvas in some browsers.
-        // Use the supplied JPEG thumbnails in that case. No network is needed.
+        // Use the supplied JPEG thumbnails in that case (the copy on GitHub has them). No network is needed.
         const preview = location.protocol === 'file:' && window.placardSamples?.[i];
         const source = preview || new URL((root.dataset.samples||'../folio/')+'sample-'+(i+1)+'.jpg',base).href;
         try {Object.assign(w,await photo(source));}
@@ -455,6 +455,10 @@
     };
     dialog.showModal();
   }
+  // unfunded.ai counts openings, PDFs and prints: the page asks for one empty address, and nothing you typed is in it.
+  // Only on unfunded.ai: a copy of this app anywhere else counts nothing.
+  function useCount(w){if(/(^|\.)unfunded\.ai$/.test(location.hostname))try{new Image().src='/'+w;}catch(e){}}
+  useCount('opened/placard');
   async function output(printing) {
     const token = visit, edit = revision;
     render();
@@ -463,6 +467,7 @@
     render();
     if (!result || busy || get('issue').textContent) return;
     try {
+      useCount(isSample ? 'count/placard-sample' : printing ? 'count/placard-print' : 'count/placard-pdf');
       if (printing) {
         const pages = result.pages;
         await window.BoingPrint.pages(pages[0].width, pages[0].height, pages.length, (svg, i, pending) => {
